@@ -37,7 +37,7 @@ exclude = []
 
 [tool.setuptools.package-data]
 "app" = ["components/*/frontend/build/**/*"]
-
+"app.conformance" = ["grammar.lark"]
 
 [tool.black]
 target-version = ["py312"]
