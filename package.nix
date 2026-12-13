@@ -53,6 +53,7 @@ my-python.pkgs.buildPythonApplication rec {
     ddcal
     streamlit
     uvicorn
+    lark
   ];
 
   nativeBuildInputs = with my-python.pkgs; [

@@ -4,3 +4,4 @@ graphviz
 ddcal>=1.2.0
 streamlit>=1.62.0
 uvicorn
+lark>=1.3.1
