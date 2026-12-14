@@ -1,0 +1,29 @@
+import json
+import unittest
+
+from lark.exceptions import UnexpectedInput
+
+from app.conformance.parser import StartsWith, parse_rule
+
+
+class TestRuleParser(unittest.TestCase):
+
+    def test_parse_starts_with_rule_returns_rule_object(self):
+        parsed_rule = parse_rule('STARTS_WITH("Register")')
+        self.assertEqual(parsed_rule, StartsWith("Register"))
+
+    def test_parse_rule_with_multiword_activity(self):
+        parsed_rule = parse_rule('STARTS_WITH("Archive Repair")')
+        self.assertEqual(parsed_rule.activity, "Archive Repair")
+
+    def test_parse_rule_with_escaped_quotes(self):
+        parsed_rule = parse_rule(r'STARTS_WITH("Repair \"Simple\"")')
+        self.assertEqual(parsed_rule.activity, 'Repair "Simple"')
+
+    def test_parse_rule_without_quotes_raises_exception(self):
+        with self.assertRaises(UnexpectedInput):
+            parse_rule("STARTS_WITH(Register)")
+
+    def test_parse_rule_with_invalid_escape_raises_exception(self):
+        with self.assertRaises(json.JSONDecodeError):
+            parse_rule(r'STARTS_WITH("Repair\q")')
