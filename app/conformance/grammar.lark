@@ -1,0 +1,7 @@
+?start: starts_with
+
+starts_with: "STARTS_WITH" "(" ESCAPED_STRING ")"
+
+%import common.ESCAPED_STRING
+%import common.WS
+%ignore WS
