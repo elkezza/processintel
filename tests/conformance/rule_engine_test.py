@@ -1,0 +1,25 @@
+import unittest
+from importlib.resources import files
+from lark import Lark
+from lark.exceptions import UnexpectedInput
+
+
+class TestRuleGrammar(unittest.TestCase):
+
+    def setUp(self):
+        # load the grammar und initialize the parser
+        grammar_file = files("app.conformance").joinpath("grammar.lark")
+        rule_grammar = grammar_file.read_text(encoding="utf-8")
+        self.parser = Lark(rule_grammar, parser="lalr")
+
+    def test_parse_valid_starts_with_rule(self):
+        parse_tree = self.parser.parse('STARTS_WITH("Register")')
+        self.assertEqual(parse_tree.data, "starts_with")
+
+    def test_parse_rule_with_whitespace(self):
+        parse_tree = self.parser.parse('STARTS_WITH ( "Register" )')
+        self.assertEqual(parse_tree.data, "starts_with")
+
+    def test_parse_rule_without_quotes_raises_exception(self):
+        with self.assertRaises(UnexpectedInput):
+            self.parser.parse("STARTS_WITH(Register)")
