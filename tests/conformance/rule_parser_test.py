@@ -4,6 +4,7 @@ import unittest
 from lark.exceptions import UnexpectedInput
 
 from app.conformance.parser import StartsWith, parse_rule
+from app.conformance.rules import EndsWith
 
 
 class TestRuleParser(unittest.TestCase):
@@ -27,3 +28,7 @@ class TestRuleParser(unittest.TestCase):
     def test_parse_rule_with_invalid_escape_raises_exception(self):
         with self.assertRaises(json.JSONDecodeError):
             parse_rule(r'STARTS_WITH("Repair\q")')
+
+    def test_parse_ends_with_rule_returns_rule_object(self):
+        parsed_rule = parse_rule('ENDS_WITH("Archive")')
+        self.assertEqual(parsed_rule, EndsWith("Archive"))
