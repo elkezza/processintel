@@ -25,4 +25,3 @@ class EndsWith:
     """
 
     activity: str
-
