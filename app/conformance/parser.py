@@ -4,20 +4,6 @@ from importlib.resources import files
 
 from lark import Lark
 
-
-@dataclass(frozen=True)
-class StartsWith:
-    """Represents a constraint on the first activity of a trace.
-
-    Attributes
-    ----------
-    activity : str
-        The required first activity.
-    """
-
-    activity: str
-
-
 # Load the grammar and initialize the rule parser.
 grammar_file = files("app.conformance").joinpath("grammar.lark")
 rule_grammar = grammar_file.read_text(encoding="utf-8")
