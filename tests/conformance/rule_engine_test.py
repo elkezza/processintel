@@ -23,3 +23,11 @@ class TestRuleGrammar(unittest.TestCase):
     def test_parse_rule_without_quotes_raises_exception(self):
         with self.assertRaises(UnexpectedInput):
             self.parser.parse("STARTS_WITH(Register)")
+
+    def test_parse_valid_ends_with_rule(self):
+        parse_tree = self.parser.parse('ENDS_WITH("Archive")')
+        self.assertEqual(parse_tree.data, "ends_with")
+
+    def test_parse_end_without_quotes_raises_exception(self):
+        with self.assertRaises(UnexpectedInput):
+            self.parser.parse("ENDS_WITH(Archive)")
