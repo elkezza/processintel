@@ -2,7 +2,7 @@ import unittest
 
 from app.conformance.evaluator import evaluate_rule
 from app.conformance.parser import parse_rule
-from app.conformance.rules import StartsWith, EndsWith
+from app.conformance.rules import StartsWith, EndsWith, EventuallyFollows
 
 
 class TestRuleEvlauator(unittest.TestCase):
@@ -65,3 +65,52 @@ class TestRuleEvlauator(unittest.TestCase):
     def test_evaluate_unsupported_rule_raises_exception(self):
         with self.assertRaises(TypeError):
             evaluate_rule(object(), ["Archive"])
+
+    def test_evaluate_eventually_follows_rule_return_ture(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Repair", "Invoice", "Test"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventually_follows_rule_without_second_activity(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Repair", "Invoice", "Archive"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluqte_eventually_follow_rule_with_second_activity_before_first(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Test", "Repair", "Archive"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventually_follows_rule_with_repaeted_first_activity(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Repair", "Repair", "Test"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventualy_follows_rule_with_unfulfiled_occurrence(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Repair", "Test", "Repair", "Archive"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventually_follow_rule_without_first_activtiy(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = ["Register", "Archive"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventually_follow_rule_with_empty_trace(self):
+        rule = EventuallyFollows("Repair", "Test")
+        trace = []
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_eventually_follows_rule_with_same_activities(self):
+        rule = EventuallyFollows("Repair", "Repair")
+        trace = ["Repair", "Repair"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_parsed_eventually_follow_rule(self):
+        rule = parse_rule('EVENTUALLY_FOLLOWS("Repair", "Test")')
+        trace = ["Register", "Repair", "Invoice", "Test"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_unsupported_rule_with_empty_trace_raises_exception(self):
+        with self.assertRaises(TypeError):
+            evaluate_rule(object(), [])
