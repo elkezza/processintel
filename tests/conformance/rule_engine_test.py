@@ -31,3 +31,11 @@ class TestRuleGrammar(unittest.TestCase):
     def test_parse_end_without_quotes_raises_exception(self):
         with self.assertRaises(UnexpectedInput):
             self.parser.parse("ENDS_WITH(Archive)")
+
+    def test_parse_valid_eventually_follows_rule(self):
+        parse_tree = self.parser.parse('EVENTUALLY_FOLLOWS("Repair", "Test")')
+        self.assertEqual(parse_tree.data, "eventually_follows")
+
+    def test_parse_eventualy_follow_rule_with_missing_argument(self):
+        with self.assertRaises(UnexpectedInput):
+            self.parser.parse('EVENTUALLY_FOLLOWS("Repair")')
