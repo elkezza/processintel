@@ -1,7 +1,8 @@
-?start: starts_with | ends_with
+?start: starts_with | ends_with | eventually_follows
 
 starts_with: "STARTS_WITH" "(" ESCAPED_STRING ")"
 ends_with: "ENDS_WITH" "(" ESCAPED_STRING ")"
+eventually_follows: "EVENTUALLY_FOLLOWS" "(" ESCAPED_STRING "," ESCAPED_STRING ")"
 
 %import common.ESCAPED_STRING
 %import common.WS
