@@ -2,7 +2,12 @@ import json
 from importlib.resources import files
 
 from lark import Lark, UnexpectedInput
-from app.conformance.rules import StartsWith, EndsWith, EventuallyFollows
+from app.conformance.rules import (
+    StartsWith,
+    EndsWith,
+    EventuallyFollows,
+    DirectlyFollows,
+)
 
 # Load the grammar and initialize the rule parser.
 grammar_file = files("app.conformance").joinpath("grammar.lark")
@@ -10,7 +15,9 @@ rule_grammar = grammar_file.read_text(encoding="utf-8")
 _rule_parser = Lark(rule_grammar, parser="lalr")
 
 
-def parse_rule(rule_text: str) -> StartsWith | EndsWith | EventuallyFollows:
+def parse_rule(
+    rule_text: str,
+) -> StartsWith | EndsWith | EventuallyFollows | DirectlyFollows:
     """Parse a textual conformance rule.
 
     Parameters
@@ -20,7 +27,7 @@ def parse_rule(rule_text: str) -> StartsWith | EndsWith | EventuallyFollows:
 
     Returns
     -------
-    StartsWith | EndsWith | EventuallyFollows
+    StartsWith | EndsWith | EventuallyFollows | DirectlyFollows
         The parsed conformance rule.
 
     Raises
@@ -43,5 +50,8 @@ def parse_rule(rule_text: str) -> StartsWith | EndsWith | EventuallyFollows:
     if parse_tree.data == "eventually_follows":
         second_activity = json.loads(str(parse_tree.children[1]))
         return EventuallyFollows(activity, second_activity)
+    if parse_tree.data == "directly_follows":
+        second_activity = json.loads(str(parse_tree.children[1]))
+        return DirectlyFollows(activity, second_activity)
 
     raise ValueError(f"Unexpected input in rule {parse_tree.data}")
