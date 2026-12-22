@@ -4,7 +4,7 @@ import unittest
 from lark.exceptions import UnexpectedInput
 
 from app.conformance.parser import StartsWith, parse_rule
-from app.conformance.rules import EndsWith, EventuallyFollows
+from app.conformance.rules import EndsWith, EventuallyFollows, DirectlyFollows
 
 
 class TestRuleParser(unittest.TestCase):
@@ -40,3 +40,11 @@ class TestRuleParser(unittest.TestCase):
     def test_parse_eventually_follows_rule_with_invalid_second_activity(self):
         with self.assertRaises(json.JSONDecodeError):
             parse_rule(r'EVENTUALLY_FOLLOWS("Repair", "Test\q")')
+
+    def test_parse_dirly_follows_rule_returns_rule_object(self):
+        parsed_rule = parse_rule('DIRECTLY_FOLLOWS("Repair", "Test")')
+        self.assertEqual(parsed_rule, DirectlyFollows("Repair", "Test"))
+
+    def test_parse_dirly_follows_rule_with_invalid_second_activity(self):
+        with self.assertRaises(json.JSONDecodeError):
+            parse_rule(r'DIRECTLY_FOLLOWS("Repair", "Test\q")')
