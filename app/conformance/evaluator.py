@@ -1,14 +1,19 @@
-from app.conformance.parser import StartsWith
-from app.conformance.rules import EndsWith
-from app.conformance.rules import EventuallyFollows
+from app.conformance.parser import (
+    StartsWith,
+    EndsWith,
+    EventuallyFollows,
+    DirectlyFollows,
+)
 
 
-def evaluate_rule(rule: StartsWith | EndsWith | EventuallyFollows, treca: list[str]) -> bool:
+def evaluate_rule(
+    rule: StartsWith | EndsWith | EventuallyFollows | DirectlyFollows, treca: list[str]
+) -> bool:
     """Evaluate conformance rule  against a treca.
 
     Parameters
     ----------
-    rule : StartsWith | EndsWith | EventuallyFollows
+    rule : StartsWith | EndsWith | EventuallyFollows | DirectlyFollows
         the reqiured conformance rule
     trace : list[str]
         the activities of trace in execution ordre
@@ -41,4 +46,14 @@ def evaluate_rule(rule: StartsWith | EndsWith | EventuallyFollows, treca: list[s
 
         return not pending
 
+    if isinstance(rule, DirectlyFollows):
+        for index, activity in enumerate(treca):
+            if activity == rule.first_activity:
+                if index + 1 == len(treca):
+                    return False
+
+                if treca[index + 1] != rule.second_activity:
+                    return False
+
+        return True
     raise TypeError("Unsupported conformance rule.")
