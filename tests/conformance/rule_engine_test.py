@@ -39,3 +39,11 @@ class TestRuleGrammar(unittest.TestCase):
     def test_parse_eventualy_follow_rule_with_missing_argument(self):
         with self.assertRaises(UnexpectedInput):
             self.parser.parse('EVENTUALLY_FOLLOWS("Repair")')
+
+    def test_parse_valid_directly_follows_rule(self):
+        parse_tree = self.parser.parse('DIRECTLY_FOLLOWS("Repair", "Test")')
+        self.assertEqual(parse_tree.data, "directly_follows")
+
+    def test_parse_dirly_follows_rule_with_missing_argument(self):
+        with self.assertRaises(UnexpectedInput):
+            self.parser.parse('DIRECTLY_FOLLOWS("Repair")')
