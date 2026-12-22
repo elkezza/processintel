@@ -2,7 +2,12 @@ import unittest
 
 from app.conformance.evaluator import evaluate_rule
 from app.conformance.parser import parse_rule
-from app.conformance.rules import StartsWith, EndsWith, EventuallyFollows
+from app.conformance.rules import (
+    StartsWith,
+    EndsWith,
+    EventuallyFollows,
+    DirectlyFollows,
+)
 
 
 class TestRuleEvlauator(unittest.TestCase):
@@ -114,3 +119,48 @@ class TestRuleEvlauator(unittest.TestCase):
     def test_evaluate_unsupported_rule_with_empty_trace_raises_exception(self):
         with self.assertRaises(TypeError):
             evaluate_rule(object(), [])
+
+    def test_evaluate_follows_rule_returns_ture(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Repair", "Test", "Archive"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_intervening_activity(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Repair", "Invoice", "Test"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_first_activity_at_end(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Register", "Repair"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_repeated_matching_activities(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Repair", "Test", "Repair", "Test"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_unfulfilled_occurrence(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Repair", "Test", "Repair", "Archive"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_without_first_activity(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = ["Register", "Archive"]
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_empty_trace(self):
+        rule = DirectlyFollows("Repair", "Test")
+        trace = []
+        self.assertTrue(evaluate_rule(rule, trace))
+
+    def test_evaluate_directly_follows_rule_with_same_activities(self):
+        rule = DirectlyFollows("Repair", "Repair")
+        trace = ["Repair", "Repair"]
+        self.assertFalse(evaluate_rule(rule, trace))
+
+    def test_evaluate_parsed_directly_follows_rule(self):
+        rule = parse_rule('DIRECTLY_FOLLOWS("Repair", "Test")')
+        trace = ["Register", "Repair", "Test", "Archive"]
+        self.assertTrue(evaluate_rule(rule, trace))
